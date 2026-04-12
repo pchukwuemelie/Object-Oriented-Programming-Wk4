@@ -7,28 +7,39 @@ This system allows customers to browse a menu, place food orders, and track orde
 
 Class: MenuItem
 ---------------------------------
-Attributes:
-- itemId : String
-- name : String
-- price : Number
+- #itemId : String
+- #name : String
+- #price : Number
 - totalItems : Number [static]
 
 Methods:
++ get itemId() : String
++ get name() : String
++ get price() : Number
++ set price(newPrice : Number) : void
 + getDetails() : void
-+ updatePrice(newPrice : Number) : void
 + getTotalItems() : Number [static]
 
 
 Class: Order
 ---------------------------------
-Attributes:
-- orderId : String
-- items : Array
-- totalAmount : Number
+- #orderId : String
+- #items : Array
+- #totalAmount : Number
 - totalOrders : Number [static]
 
 Methods:
++ get orderId() : String
 + addItem(item : MenuItem) : void
 + calculateTotal() : Number
++ getSummary() : String
 + getTotalOrders() : Number [static]
 
+
+Class: OnlineOrder (inherits Order)
+---------------------------------
+- #deliveryAddress : String
+
+Methods:
++ get deliveryAddress() : String
++ getSummary() : String   [overrides]

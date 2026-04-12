@@ -1,49 +1,88 @@
 class MenuItem {
     static totalItems = 0
 
+    // Private fileds
+    #itemId;
+    #name;
+    #price;
+
     constructor(itemId, name, price) {
-        this.itemId = itemId;
-        this.name = name;
-        this.price = price;
+        this.#itemId = itemId;
+        this.#name = name;
+        this.#price = price;
 
         MenuItem.totalItems++;
     }
 
-    getDetails() {
-        console.log(`${this.name} (ID: ${this.itemId}) - ${this.price}`);
+    // Getters
+    get itemId() {
+        return this.#itemId;
     }
 
-    updatePrice(newPrice) {
-        this.price = newPrice;
-        console.log(`${this.name} price updated to ${this.price}`);
+    get name() {
+        return this.#name;
     }
+
+    get price() {
+        return this.#price;
+    }
+
+    // Setter with validation
+    set price(newPrice) {
+        if (newPrice > 0) {
+            this.#price = newPrice;
+        } else {
+            console.log("Invalid Price")
+        }
+    }
+
+    getDetails() {
+        console.log(`${this.#name} (ID: ${this.#itemId}) - ${this.#price}`);
+    }
+
 
     static getTotalItems() {
         return MenuItem.totalItems;
     }
 }
 
+// ---Order Class---
 
 class Order {
     static totalOrders = 0
 
+    // Private fields
+    #orderId;
+    #items;
+    #totalAmount;
+
     constructor(orderId) {
-        this.orderId = orderId;
-        this.items = [];
-        this.totalAmount = 0;
+        this.#orderId = orderId;
+        this.#items = [];
+        this.#totalAmount = 0;
 
         Order.totalOrders++;
     }
 
+    get orderId() {
+        return this.#orderId;
+    }
+
     addItem(item) {
-        this.items.push(item);
-        console.log(`${item.name} added to order ${this.orderId}`);
+        this.#items.push(item);
+        console.log(`${item.name} added to order ${this.#orderId}`);
     }
 
     calculateTotal() {
-        this.totalAmount = this.items.reduce((sum, item) => sum + item.price, 0);
-        console.log(`Total for order ${this.orderId}: ${this.totalAmount}`)
-        return this.totalAmount;
+        this.#totalAmount = this.#items.reduce(
+            (sum, item) => sum + item.price,
+            0
+        );        
+        return this.#totalAmount;
+    }
+
+    getSummary() {
+        return (`Order ${this.#orderId} total: ${this.calculateTotal()}`);
     }
 
     static getTotalOrders() {
@@ -51,19 +90,39 @@ class Order {
     }
 }
 
-const item1 = new MenuItem("MOO1", "Jollof Rice", 2500);
-const item2 = new MenuItem("MOO2", "Fried Chicken", 3000);
+// ---Subclass: OnlineOrder---
 
-item1.getDetails();
-item2.getDetails();
+class OnlineOrder extends Order {
+    #deliveryAddress;
+
+    constructor(orderId, deliveryAddress) {
+        super(orderId);
+        this.#deliveryAddress = deliveryAddress;
+    }
+
+    get deliveryAddress() {
+        return this.#deliveryAddress;
+    }
+
+    getSummary() {
+        return `${super.getSummary()} | Delivery to: ${this.#deliveryAddress}`;
+    }
+
+}
+
+const rice = new MenuItem("MOO1", "Jollof Rice", 2500);
+const chicken = new MenuItem("MOO2", "Fried Chicken", 3000);
 
 
 const order1 = new Order ("0001");
+order1.addItem(rice);
+order1.addItem(chicken);
 
-order1.addItem(item1);
-order1.addItem(item2);
+const order2 = new OnlineOrder("0002", "Abakpa Nike, Enugu");
+order2.addItem(rice);
 
-order1.calculateTotal();
+console.log(order1.getSummary());
+console.log(order2.getSummary());
 
-console.log(`Total menu items: ${MenuItem.getTotalItems()}`);
-console.log(`Total orders made: ${Order.getTotalOrders()}`);
+console.log(`Total items: ${MenuItem.getTotalItems()}`);
+console.log(`Total orders: ${Order.getTotalOrders()}`);
